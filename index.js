@@ -1,10 +1,12 @@
 import express from "express";
 import axios from "axios";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-// Root endpoint
 app.get("/", (req, res) => {
   res.json({
     message: "✅ Promise Duke's HNG Backend Stage 0 API is running!",
@@ -12,10 +14,8 @@ app.get("/", (req, res) => {
   });
 });
 
-// /me endpoint - returns dynamic cat fact
 app.get("/me", async (req, res) => {
   let fact;
-
   const fallbackFacts = [
     "Cats sleep 16 hours a day.",
     "A group of cats is called a clowder.",
@@ -25,29 +25,21 @@ app.get("/me", async (req, res) => {
   ];
 
   try {
-    // Try first API
     const { data } = await axios.get("https://catfact.ninja/fact", { timeout: 4000 });
     fact = data?.fact;
-  } catch (err1) {
-    console.warn("Catfact.ninja failed:", err1.message);
-    try {
-      // Try second API
-      const { data } = await axios.get("https://meowfacts.herokuapp.com/", { timeout: 4000 });
-      fact = Array.isArray(data.data) ? data.data[0] : data.data;
-    } catch (err2) {
-      console.warn("Meowfacts failed:", err2.message);
-      // Always use local fallback
-      fact = fallbackFacts[Math.floor(Math.random() * fallbackFacts.length)];
-    }
+  } catch {
+    fact = fallbackFacts[Math.floor(Math.random() * fallbackFacts.length)];
   }
 
-  // Ensure we always return a valid JSON
+  res.setHeader("Content-Type", "application/json");
+
   res.json({
-    fact,
-    length: fact.length,
-    timestamp: new Date().toISOString()
+    email: "promiseduke@gmail.com", 
+    current_datetime: new Date().toISOString(),
+    fact
   });
 });
 
-// Start server
-app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
